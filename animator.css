@@ -1,0 +1,639 @@
+/* All styling for the Animator app. Its code only attaches class names. */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+
+/* ── Layout: two columns ─────────────────────────────────────────────────── */
+
+.app {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background: #1a1a2e;
+  color: #d4c5a0;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+
+/* Left column: the code editor. */
+.code-col {
+  width: 42%;
+  min-width: 320px;
+  max-width: 720px;
+  flex-shrink: 0;
+  display: flex;
+  border-right: 1px solid #3a3a5e;
+  background: #0f0f1e;
+}
+
+/* The code column stays in the DOM when collapsed, so CodeMirror keeps its
+   state; hiding it gives the right column the full width. */
+.app.code-hidden .code-col { display: none; }
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #2a2a4a;
+  color: #d4c5a0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 5px 8px;
+}
+.icon-btn:hover { background: #3a3a5e; }
+.icon-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* ── Code panel (left column) ───────────────────────────────────────────── */
+
+.code-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #1a1a3e;
+  border-bottom: 1px solid #3a3a5e;
+}
+.code-title {
+  color: #e8d8b0;
+  font-family: 'Georgia', serif;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+/* Drawing library selector bar below the code header. */
+.drawing-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  background: #14142b;
+  border-bottom: 1px solid #3a3a5e;
+}
+
+.drawing-label {
+  font-size: 12px;
+  color: #b8a888;
+}
+
+.drawing-select {
+  flex: 1;
+  min-width: 0;
+  background: #222242;
+  color: #e8d8b0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.drawing-select:focus {
+  outline: none;
+  border-color: #89ddff;
+}
+
+/* Wrapper holding the editor. */
+.code-editor-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+}
+/* CodeMirror mount node: grows to fill the panel. */
+.code-editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  background: #0d0d1a;
+}
+.code-editor .cm-editor { width: 100%; height: 100%; }
+
+/* Collapsible reference of the built-ins available to draw functions. */
+.reference {
+  margin: 8px 14px 0;
+  border: 1px solid #3a3a5e;
+  border-radius: 4px;
+  background: #0d0d1a;
+  overflow: hidden;
+}
+.reference-summary {
+  padding: 6px 12px;
+  cursor: pointer;
+  color: #b8a888;
+  font-family: monospace;
+  font-size: 12px;
+  user-select: none;
+}
+.reference-summary:hover { color: #e8d8b0; }
+.reference-body {
+  padding: 4px 12px 10px;
+  border-top: 1px solid #3a3a5e;
+}
+.reference-group { margin-top: 8px; }
+.reference-group-title {
+  color: #8a8aca;
+  font-family: monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.reference-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 1px 0;
+}
+.reference-sig {
+  color: #89ddff;
+  font-family: monospace;
+  font-size: 12px;
+  white-space: pre;
+}
+.reference-desc { color: #6a7a8a; font-size: 11px; }
+
+/* ── Animation area (right column) ──────────────────────────────────────── */
+
+.canvas-area {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a0a14;
+  container-type: size;
+}
+
+.output {
+  align-self: stretch;
+  margin: 0;
+  padding: 16px;
+  overflow: auto;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #cfe3ff;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.app.code-hidden .output { padding-top: 48px; }
+
+.reveal-code {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+}
+
+.canvas {
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+}
+
+/* ── Bottom-right collapsible control panel ─────────────────────────────── */
+
+.control-panel-collapsed {
+  position: absolute;
+  bottom: 14px;
+  right: 14px;
+  z-index: 25;
+}
+
+.control-panel {
+  position: absolute;
+  bottom: 14px;
+  right: 14px;
+  z-index: 25;
+  width: 230px;
+  padding: 10px 12px;
+  background: rgba(20, 20, 42, 0.92);
+  border: 1px solid #3a3a5e;
+  border-radius: 6px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.control-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #3a3a5e;
+  padding-bottom: 6px;
+}
+
+.control-panel-title {
+  color: #e8d8b0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.control-panel-toggle {
+  padding: 1px 6px;
+  font-size: 12px;
+}
+
+.playback-row {
+  display: flex;
+  gap: 6px;
+}
+
+.playback-btn {
+  flex: 1;
+  padding: 5px 6px;
+  font-size: 12px;
+}
+
+.playback-btn.active-btn,
+.game-diff-btn.active-btn,
+.game-launch-btn.active-btn {
+  background: #3a3a6a;
+  border-color: #89ddff;
+  color: #89ddff;
+}
+
+.game-launch-btn {
+  width: 100%;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.control-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.control-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.control-label {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+  color: #cfe3ff;
+}
+
+.speed-reset-btn {
+  padding: 1px 6px;
+  font-size: 11px;
+}
+
+.control-row input[type="range"] {
+  width: 100%;
+  accent-color: #89ddff;
+  cursor: pointer;
+}
+
+/* ── Memory Shell Game Overlay & Dock ───────────────────────────────────── */
+
+.game-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 18;
+  background: rgba(10, 10, 22, 0.88);
+  backdrop-filter: blur(4px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 20px;
+}
+
+.game-header-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.game-title {
+  color: #e8d8b0;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.game-cards-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  perspective: 1000px;
+}
+
+.game-cards-row.docked {
+  gap: 12px;
+}
+
+.game-center-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.game-play-btn {
+  padding: 10px 28px;
+  font-size: 16px;
+  font-weight: 700;
+  background: #284b63;
+  border-color: #89ddff;
+  color: #ffffff;
+  box-shadow: 0 4px 16px rgba(137, 221, 255, 0.25);
+}
+
+.game-play-btn:hover {
+  background: #366482;
+}
+
+.game-diff-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.game-diff-label {
+  font-size: 12px;
+  color: #b8a888;
+}
+
+.game-diff-btn {
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+/* Docked bar at the bottom of the canvas during guessing/results */
+.game-dock {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  right: 256px;
+  z-index: 18;
+  background: rgba(18, 18, 38, 0.94);
+  border: 1px solid #4a4a8a;
+  border-radius: 8px;
+  padding: 10px 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.game-dock-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.game-dock-hint {
+  font-size: 12px;
+  color: #cfe3ff;
+}
+
+.game-dock-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.game-confirm-btn.ready {
+  background: #284b63;
+  border-color: #89ddff;
+  color: #89ddff;
+  font-weight: 600;
+}
+
+.game-result-banner {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.game-result-banner.won {
+  color: #c3e88d;
+}
+
+.game-result-banner.lost {
+  color: #f07178;
+}
+
+/* ── Memory Cards (3D flip + Over/Under Lateral Shuffle) ────────────────── */
+
+.memory-card {
+  width: 132px;
+  height: 168px;
+  position: relative;
+  cursor: pointer;
+  transition: transform 0.25s ease, filter 0.25s ease;
+  user-select: none;
+}
+
+.game-cards-row.docked .memory-card {
+  width: 92px;
+  height: 112px;
+}
+
+.memory-card.selected {
+  transform: translateY(-14px);
+}
+
+.memory-card-inner {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.45s cubic-bezier(0.4, 0.2, 0.2, 1);
+}
+
+.memory-card.face-down .memory-card-inner {
+  transform: rotateY(180deg);
+}
+
+.memory-card-front,
+.memory-card-back {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: 8px;
+  border: 2px solid #4a4a8a;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+}
+
+.memory-card-front {
+  background: #0d0d1c;
+}
+
+.memory-card.selected .memory-card-front,
+.memory-card.selected .memory-card-back {
+  border-color: #89ddff;
+  box-shadow: 0 0 16px rgba(137, 221, 255, 0.55);
+}
+
+.card-svg {
+  width: 100%;
+  height: 100%;
+  flex: 1;
+}
+
+.memory-card-name {
+  margin-top: 4px;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 11px;
+  color: #e8d8b0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.memory-card-back {
+  transform: rotateY(180deg);
+  background: repeating-linear-gradient(
+    45deg,
+    #1b1b3a,
+    #1b1b3a 8px,
+    #25254d 8px,
+    #25254d 16px
+  );
+  border-color: #6a6aaa;
+}
+
+.memory-card-number {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 18px;
+  font-weight: 700;
+  color: #d4c5a0;
+  background: rgba(15, 15, 30, 0.85);
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid #4a4a8a;
+}
+
+/* Over vs Under stacking order during shuffle */
+.memory-card.swap-over {
+  z-index: 10;
+}
+
+.memory-card.swap-over .memory-card-back {
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.85);
+}
+
+.memory-card.swap-under {
+  z-index: 2;
+}
+
+/* Smooth glide-in / glide-out across 1 slot (150px) or 2 slots (300px),
+   finishing slightly before the next step so there is a brief pause between swaps */
+@keyframes glideLeft1 {
+  0% { translate: -150px 0; }
+  100% { translate: 0 0; }
+}
+
+@keyframes glideRight1 {
+  0% { translate: 150px 0; }
+  100% { translate: 0 0; }
+}
+
+@keyframes glideLeft2 {
+  0% { translate: -300px 0; }
+  100% { translate: 0 0; }
+}
+
+@keyframes glideRight2 {
+  0% { translate: 300px 0; }
+  100% { translate: 0 0; }
+}
+
+.memory-card.slide-left-1.speed-slow { animation: glideLeft1 0.72s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.memory-card.slide-right-1.speed-slow { animation: glideRight1 0.72s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.memory-card.slide-left-2.speed-slow { animation: glideLeft2 0.72s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.memory-card.slide-right-2.speed-slow { animation: glideRight2 0.72s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+.memory-card.slide-left-1.speed-med { animation: glideLeft1 0.40s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.memory-card.slide-right-1.speed-med { animation: glideRight1 0.40s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.memory-card.slide-left-2.speed-med { animation: glideLeft2 0.40s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.memory-card.slide-right-2.speed-med { animation: glideRight2 0.40s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+.memory-card.slide-left-1.speed-fast { animation: glideLeft1 0.20s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.memory-card.slide-right-1.speed-fast { animation: glideRight1 0.20s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.memory-card.slide-left-2.speed-fast { animation: glideLeft2 0.20s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.memory-card.slide-right-2.speed-fast { animation: glideRight2 0.20s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* ── Dismissible error pop-up ───────────────────────────────────────────── */
+
+.error-popup {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(560px, calc(100% - 32px));
+  max-height: 45%;
+  display: flex;
+  flex-direction: column;
+  background: #231424;
+  border: 1px solid #f07178;
+  border-radius: 6px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+  z-index: 30;
+  overflow: hidden;
+}
+
+.error-popup-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px;
+  background: #381828;
+  border-bottom: 1px solid #f07178;
+}
+
+.error-popup-title {
+  color: #f07178;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.error-popup-close {
+  padding: 2px 7px;
+  border-color: #f07178;
+  color: #f07178;
+}
+
+.error-popup-body {
+  padding: 10px 12px;
+  margin: 0;
+  overflow: auto;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #ffd6d9;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
